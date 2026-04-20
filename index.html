@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Igreja Koinonia</title>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:Arial,Helvetica,sans-serif}
+body{background:#f4fdf7;color:#1f3d2b}
+
+/* LOGIN */
+#login-screen{
+  display:flex;align-items:center;justify-content:center;
+  height:100vh;background:#eafaf1
+}
+.login-box{
+  background:#fff;padding:30px;border-radius:10px;
+  width:320px;box-shadow:0 10px 30px rgba(0,0,0,.1)
+}
+.login-box h1{text-align:center;color:#2ecc71;margin-bottom:10px}
+.login-box p{text-align:center;font-size:14px;margin-bottom:20px}
+.login-box input{
+  width:100%;padding:10px;margin-bottom:10px;
+  border:1px solid #ccc;border-radius:6px
+}
+.login-box button{
+  width:100%;padding:10px;
+  background:#2ecc71;border:none;border-radius:6px;
+  color:#fff;font-weight:bold;cursor:pointer
+}
+
+/* MENU */
+.menu-toggle{
+  display:none;position:fixed;top:12px;left:12px;
+  background:#2ecc71;color:#fff;border:none;
+  font-size:22px;padding:8px 12px;border-radius:6px;z-index:999
+}
+.sidebar{
+  position:fixed;top:0;left:0;bottom:0;width:230px;
+  background:#2ecc71;color:#fff;padding:20px
+}
+.logo{text-align:center;margin-bottom:30px}
+.logo .fish{font-size:34px}
+.logo h2{margin-top:5px}
+.nav a{
+  display:block;color:#fff;text-decoration:none;
+  padding:10px;border-radius:6px;margin-bottom:5px
+}
+.nav a:hover,.nav a.active{background:#27ae60}
+.logout{margin-top:20px;background:#fff;color:#2ecc71;padding:8px;border-radius:6px;text-align:center;cursor:pointer}
+
+.main{
+  margin-left:230px;padding:20px
+}
+
+/* MOBILE */
+@media(max-width:700px){
+  .menu-toggle{display:block}
+  .sidebar{transform:translateX(-100%);transition:.3s}
+  .sidebar.open{transform:translateX(0)}
+  .main{margin-left:0;padding-top:60px}
+}
+.card{
+  background:#fff;border-radius:10px;
+  padding:20px;margin-bottom:20px;
+  box-shadow:0 4px 10px rgba(0,0,0,.05)
+}
+</style>
+</head>
+
+<body>
+
+<button class="menu-toggle" onclick="toggleMenu()">☰</button>
+
+<!-- LOGIN -->
+<div id="login-screen">
+  <div class="login-box">
+    <h1>🐟 Koinonia</h1>
+    <p>Sistema da Igreja</p>
+    <input id="login-user" placeholder="Usuário">
+    <input id="login-pass" type="password" placeholder="Senha">
+    <button onclick="login()">Entrar</button>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app" style="display:none">
+
+<div class="sidebar">
+  <div class="logo">
+    <div class="fish">🐟</div>
+    <h2>Koinonia</h2>
+  </div>
+  <div class="nav">
+    <a class="active">Dashboard</a>
+    <a>Membros</a>
+    <a>Visitantes</a>
+    <a>Eventos</a>
+    <a id="menu-fin">Financeiro</a>
+  </div>
+  <div class="logout" onclick="logout()">Sair</div>
+</div>
+
+<div class="main">
+  <div class="card">
+    <h2>Bem-vindo à Igreja Koinonia 🙏</h2>
+    <p>Sistema pronto para uso em celular e computador.</p>
+  </div>
+</div>
+
+</div>
+
+<script>
+/* USUÁRIOS */
+let users = JSON.parse(localStorage.getItem("users")) || [
+  {user:"admin",pass:"admin@123",role:"admin"}
+];
+
+function login(){
+  let u=document.getElementById("login-user").value;
+  let p=document.getElementById("login-pass").value;
+  let found=users.find(x=>x.user===u && x.pass===p);
+  if(!found){alert("Usuário ou senha inválidos");return}
+  localStorage.setItem("logged",JSON.stringify(found));
+  document.getElementById("login-screen").style.display="none";
+  document.getElementById("app").style.display="block";
+  if(found.role!=="admin"){
+    document.getElementById("menu-fin").style.display="none";
+  }
+}
+
+function logout(){
+  localStorage.removeItem("logged");
+  location.reload();
+}
+
+function toggleMenu(){
+  document.querySelector(".sidebar").classList.toggle("open");
+}
+
+/* AUTO LOGIN */
+let logged=localStorage.getItem("logged");
+if(logged){
+  document.getElementById("login-screen").style.display="none";
+  document.getElementById("app").style.display="block";
+}
+</script>
+
+</body>
+</html>
